@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Classification result — Smart Sorting AI prediction.">
+    <title>Result — Smart Sorting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29 0%, #1a1a2e 40%, #16213e 100%);
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: 0.2;
+            top: -120px;
+            right: -80px;
+            animation: drift 9s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.18;
+            bottom: -100px;
+            left: -60px;
+            animation: drift 9s ease-in-out infinite reverse;
+        }
+
+        /* Colour the orbs based on prediction type */
+        body.healthy::before {
+            background: radial-gradient(circle, #00e676, #00c853);
+        }
+
+        body.healthy::after {
+            background: radial-gradient(circle, #69f0ae, #00e676);
+        }
+
+        body.rotten::before {
+            background: radial-gradient(circle, #ff5252, #d50000);
+        }
+
+        body.rotten::after {
+            background: radial-gradient(circle, #ff8a80, #ff5252);
+        }
+
+        body.neutral::before {
+            background: radial-gradient(circle, #448aff, #2979ff);
+        }
+
+        body.neutral::after {
+            background: radial-gradient(circle, #82b1ff, #448aff);
+        }
+
+        @keyframes drift {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(15px, -20px);
+            }
+        }
+
+        .card {
+            z-index: 2;
+            width: 100%;
+            max-width: 520px;
+            margin: 24px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 44px 36px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.45);
+            text-decoration: none;
+            margin-bottom: 24px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .back-link svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.35);
+            margin-bottom: 16px;
+        }
+
+        .result-image {
+            width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 32px;
+        }
+
+        /* Result badge */
+        .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 24px;
+        }
+
+        .result-badge.healthy {
+            background: rgba(0, 200, 83, 0.12);
+            color: #69f0ae;
+            border: 1px solid rgba(0, 200, 83, 0.3);
+        }
+
+        .result-badge.rotten {
+            background: rgba(255, 82, 82, 0.12);
+            color: #ff8a80;
+            border: 1px solid rgba(255, 82, 82, 0.3);
+        }
+
+        .result-badge.neutral {
+            background: rgba(68, 138, 255, 0.12);
+            color: #82b1ff;
+            border: 1px solid rgba(68, 138, 255, 0.3);
+        }
+
+        .result-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        .result-badge.healthy .dot {
+            background: #69f0ae;
+        }
+
+        .result-badge.rotten .dot {
+            background: #ff8a80;
+        }
+
+        .result-badge.neutral .dot {
+            background: #82b1ff;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* Prediction text */
+        .prediction-label {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #e0e0e0, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Confidence */
+        .confidence-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .confidence-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .confidence-bar-track {
+            width: 140px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .confidence-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+
+        .confidence-bar-fill.healthy {
+            background: linear-gradient(90deg, #00c853, #69f0ae);
+        }
+
+        .confidence-bar-fill.rotten {
+            background: linear-gradient(90deg, #d50000, #ff8a80);
+        }
+
+        .confidence-bar-fill.neutral {
+            background: linear-gradient(90deg, #2979ff, #82b1ff);
+        }
+
+        .confidence-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.35);
+            margin-bottom: 32px;
+        }
+
+        /* Action buttons */
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background: linear-gradient(135deg, #00c853, #00e676);
+            box-shadow: 0 4px 20px rgba(0, 200, 83, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 200, 83, 0.4);
+        }
+
+        .btn-ghost {
+            color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-ghost:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        @media (max-width: 560px) {
+            .card {
+                padding: 36px 24px;
+            }
+
+            .prediction-label {
+                font-size: 1.6rem;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body class="neutral" id="result-body">
+    <div class="card">
+        <a href="/inspect" class="back-link">
+            <svg viewBox="0 0 24 24">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+            </svg>
+            Back to Inspector
+        </a>
+
+        <p class="section-label">Uploaded Image</p>
+        <img src="{{ image_url }}" alt="Uploaded image" class="result-image">
+
+        <!-- Dynamic result badge -->
+        <div class="result-badge neutral" id="result-badge">
+            <span class="dot"></span>
+            <span id="badge-text">Classification</span>
+        </div>
+
+        <p class="prediction-label" id="prediction-text">{{ prediction }}</p>
+
+        <div class="confidence-row">
+            <span class="confidence-value">{{ confidence }}%</span>
+            <div class="confidence-bar-track">
+                <div class="confidence-bar-fill neutral" id="confidence-bar" style="width: 0%;"></div>
+            </div>
+        </div>
+        <p class="confidence-label">Model Confidence</p>
+
+        <div class="actions">
+            <a href="/inspect" class="btn btn-primary">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                </svg>
+                Try Another Image
+            </a>
+            <a href="/" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                </svg>
+                Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const prediction = "{{ prediction }}".toLowerCase();
+            const confidence = parseFloat("{{ confidence }}");
+            const body = document.getElementById('result-body');
+            const badge = document.getElementById('result-badge');
+            const badgeText = document.getElementById('badge-text');
+            const bar = document.getElementById('confidence-bar');
+
+            let type = 'neutral';
+            if (prediction.includes('healthy')) {
+                type = 'healthy';
+                badgeText.textContent = '✅ Healthy';
+            } else if (prediction.includes('rotten')) {
+                type = 'rotten';
+                badgeText.textContent = '⚠️ Rotten';
+            } else {
+                badgeText.textContent = '🔍 Classified';
+            }
+
+            // Apply theme
+            body.className = type;
+            badge.className = 'result-badge ' + type;
+            bar.className = 'confidence-bar-fill ' + type;
+
+            // Animate confidence bar
+            setTimeout(function () {
+                bar.style.width = confidence + '%';
+            }, 300);
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+# Model files (too large for GitHub)
+*.h5
+*.hdf5
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+
+# Uploads
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Training artifacts
+training_history.png
+
+# IDE
+.vscode/
+.idea/
